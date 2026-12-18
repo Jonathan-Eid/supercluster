@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Service
 metadata:
   name: "{{ .Values.redis.hostname }}"
+  labels:
+    app.kubernetes.io/part-of: stellar-supercluster
 spec:
   type: ClusterIP
   ports:
@@ -15,6 +17,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Values.redis.hostname }}
+  labels:
+    app.kubernetes.io/part-of: stellar-supercluster
 spec:
   replicas: 1
   selector:
@@ -24,6 +28,9 @@ spec:
     metadata:
       labels:
         app: {{ .Values.redis.hostname }}
+      annotations:
+        # The job queue lives only in this pod's memory: keep Karpenter from moving it mid-run.
+        karpenter.sh/do-not-disrupt: "true"
     spec:
       {{- with .Values.infraPriorityClassName }}
       priorityClassName: {{ . }}

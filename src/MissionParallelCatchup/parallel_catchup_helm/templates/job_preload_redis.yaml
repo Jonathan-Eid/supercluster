@@ -2,8 +2,13 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ .Release.Name }}-preload-redis
+  labels:
+    app.kubernetes.io/part-of: stellar-supercluster
 spec:
   template:
+    metadata:
+      annotations:
+        karpenter.sh/do-not-disrupt: "true"
     spec:
       {{- with .Values.infraPriorityClassName }}
       priorityClassName: {{ . }}
@@ -45,6 +50,8 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-generator-script
+  labels:
+    app.kubernetes.io/part-of: stellar-supercluster
 data:
   uniform_range_generator.sh: |-
     {{- (.Files.Get "files/uniform_range_generator.sh") | nindent 4 }}
@@ -55,6 +62,8 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-range-generator-config
+  labels:
+    app.kubernetes.io/part-of: stellar-supercluster
 data:
   STRATEGY: "{{ .Values.range_generator.strategy }}"
   STARTING_LEDGER: "{{ .Values.range_generator.params.starting_ledger }}"
